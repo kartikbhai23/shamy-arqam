@@ -1,10 +1,13 @@
 # shamy-arqam
 
-Arabic digits, Arabic separators, and numbers written out in Egyptian Arabic.
+Digits and numbers in any of the world's scripts, and numbers written out in Egyptian Arabic.
 
-Arabic text mixes three digit sets, and every Arabic-locale number carries its own decimal
-and thousands separators. Getting those wrong turns an amount into a different amount, or a
-CSV into mojibake. This library handles that family of problems and nothing else.
+Text mixes digit systems constantly: Arabic-Indic in a Cairo invoice, Devanagari in a Hindi
+form, fullwidth in a Japanese one, and ASCII in the database underneath all of them. Every
+locale also has its own decimal and thousands separators. Getting those wrong turns an amount
+into a different amount, or a CSV into mojibake. This library converts between all 65 decimal
+digit blocks Unicode has, detects which one a string is in, and writes numbers out in Arabic
+words.
 
 ```python
 >>> from shamy_arqam import to_ascii, to_arabic, parse_number, format_number, to_words
@@ -16,6 +19,12 @@ CSV into mojibake. This library handles that family of problems and nothing else
 Decimal('1234.5')
 >>> format_number(1234567, style="arabic")
 '١٬٢٣٤٬٥٦٧'
+>>> to_ascii("१२३")
+'123'
+>>> to_digits("1234.5", style="devanagari")
+'१२३४.५'
+>>> digit_style("๑๒๓")
+'thai'
 >>> to_words(1234)
 'ألف وميتين وأربعة وتلاتين'
 ```
@@ -30,25 +39,62 @@ pip install shamy-arqam
 
 ## What it does
 
-`to_ascii(text)` rewrites Arabic-Indic (`٠١٢٣`) and Eastern Arabic-Indic (`۰۱۲۳`) digits as
-ASCII, and turns the Arabic decimal separator `٫` and thousands separator `٬` into `.` and
-`,`. Letters and everything else are left alone, so a sentence that mixes prose and numbers
-converts in one pass. Pass `decimal_sep=""` and `thousands_sep=""` to drop the separators
-instead of replacing them.
+`to_ascii(text)` rewrites the digits of any of the world's decimal systems as ASCII: Arabic-Indic
+(`٠١٢٣`), Eastern Arabic-Indic (`۰۱۲۳`), Devanagari, Bengali, Thai, Tibetan, Myanmar, Khmer,
+fullwidth, the mathematical alphabets, all of them. It turns the Arabic decimal separator `٫`
+and thousands separator `٬` into `.` and `,`. Letters and everything else are left alone, so a
+sentence that mixes prose and numbers converts in one pass. Pass `decimal_sep=""` and
+`thousands_sep=""` to drop the separators instead of replacing them.
 
-`to_arabic(text, style="arabic")` goes the other way. `style="persian"` gives the Eastern
-Arabic-Indic digits used in Iran. A period or comma between two digits is treated as a number
-separator; one anywhere else, as at the end of a sentence, is left alone.
+`to_digits(text, style)` goes the other way, and between any two systems: the digits are read in
+whatever system they arrived in, so `to_digits` on a Devanagari number with `style="thai"` gives
+Thai digits. `to_arabic(text)` is the short call for `style="arabic"`, the digits used across the
+Arab world; `style="persian"` gives the Eastern Arabic-Indic digits used in Iran. A period or
+comma between two digits is treated as a number separator; one anywhere else, as at the end of a
+sentence, is left alone.
+
+`digit_style(text)` says which system a string is in: `"arabic"`, `"thai"`, `"fullwidth"`, a
+block name, `"mixed"` when two systems appear together, and `""` when there are no digits at all.
+`detect_systems(text)` returns every system present. `digit_systems()` lists the names you can
+pass as `style`, and `has_digits(text)` answers whether there are any digits at all.
 
 `parse_number(text)` reads one number and returns a `Decimal`. Arabic or ASCII digits,
 grouping, either separator and a trailing percent sign are accepted. Anything that is not
 cleanly a number raises `ValueError` instead of being half-read.
 
 `format_number(value, style="ascii", grouping=True)` writes a number back, grouped in threes,
-in the digit set you ask for. `is_number(text)` answers the same question as `parse_number`
+in the digit system you ask for, which is any name `digit_systems()` returns. `is_number(text)` answers the same question as `parse_number`
 without raising.
 
 `to_words(number)` writes a number out in Egyptian Arabic words, up to a trillion.
+
+## Every digit system, and where the separators come from
+
+The digit table is generated from Python's own `unicodedata` rather than typed by hand, and a
+test walks all of Unicode and checks that every code point whose category is a decimal digit is
+in it, in the right order. That is 65 blocks, ASCII included. There is no list of "supported"
+scripts to fall behind Unicode: when a Python release adds a block, the table picks it up.
+
+Two rules decide the separators:
+
+- **The Arabic family** (`arabic`, `persian`) is written with its own: `٫` for the decimal and
+  `٬` for the thousands, because that is what Arabic typesetting uses.
+- **Every other block** keeps the ASCII `.` and `,`, because those scripts print ASCII
+  separators. This library does not invent a separator for a script that does not have one.
+
+Command line:
+
+```
+$ shamy-arqam --systems            # the 65 names, ASCII first
+$ shamy-arqam --to devanagari 1234.5
+१२३४.५
+$ shamy-arqam --detect "๑๒๓"
+thai
+$ shamy-arqam --detect "١ 2"
+mixed (arabic, ascii)
+$ shamy-arqam --format --to thai 1234
+๑,๒๓๔
+```
 
 ## The words are Egyptian, and that is on purpose
 
@@ -70,6 +116,18 @@ the way the language does. A fraction is read digit by digit after `فاصلة` 
 prefixed with `سالب`.
 
 ## What it does not do
+
+- **The words are Arabic only.** `to_words()` writes Egyptian Arabic and nothing else. Widening
+  the digits to every script did not widen the words: there is no Hindi, no Thai and no
+  English number-to-words here, and there is no plan to add one.
+- **It converts decimal digits, not numerals.** Roman numerals, the CJK `一二三`, the Arabic
+  abjad letters, and any other counting system that is not a Unicode decimal digit block are
+  out of scope.
+- **It does not normalise the letters around the digits.** `۱۲۳` and `١٢٣` convert to the same
+  ASCII, but the text stays as written; no Arabic letter normalisation, no Indic shaping.
+- **`to_ascii` treats the Arabic comma as a thousands separator** wherever it appears, not only
+  between digits, because in Arabic text it usually is one. A comma that separates two clauses
+  becomes an ASCII comma, which is what you wanted anyway, but it is a rewrite, not a check.
 
 - **It does not write Modern Standard Arabic.** `اثنان`, `مائة` and `ثمانون` are a different
   register with different agreement rules, and mixing them into one table would produce text

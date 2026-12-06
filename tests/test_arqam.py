@@ -252,7 +252,7 @@ def test_the_docstring_examples_run():
 
 
 def test_the_version_is_declared():
-    assert shamy_arqam.__version__ == "0.1.0"
+    assert shamy_arqam.__version__ == "0.2.0"
 
 
 # --- command line ----------------------------------------------------------

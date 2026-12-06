@@ -13,6 +13,7 @@ from ._digits import (
     PERSIAN_DIGITS,
     to_ascii,
     to_arabic,
+    to_digits,
 )
 
 #: A plain number: optional sign, digits with optional thousands grouping, optional fraction.
@@ -22,7 +23,8 @@ _NUMBER = re.compile(r"^[+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?$")
 def parse_number(text: str) -> Decimal:
     """Read the number in ``text`` as a :class:`~decimal.Decimal`.
 
-    Arabic-Indic and Persian digits, the Arabic decimal and thousands separators, grouping
+    Digits in any of the world's systems (Arabic-Indic, Persian, Devanagari, Thai, fullwidth and
+    the rest of Unicode's decimal blocks), the Arabic decimal and thousands separators, grouping
     commas and a percent sign are all accepted. Anything else raises ``ValueError`` rather
     than being half-read, because a silently wrong amount is worse than a refusal.
     """
@@ -52,7 +54,8 @@ def format_number(
 ) -> str:
     """Write ``value`` in the digit set and separators you ask for.
 
-    ``style`` is ``"ascii"``, ``"arabic"`` or ``"persian"``. With ``grouping`` the integer
+    ``style`` is any name :func:`shamy_arqam.digit_systems` returns: ``"ascii"``, ``"arabic"``,
+    ``"persian"``, ``"devanagari"``, ``"thai"``, ``"fullwidth"`` and the rest. With ``grouping`` the integer
     part is split into threes, the way both an English and an Arabic reader expect. A
     negative value keeps its minus sign in front.
     """
@@ -72,11 +75,11 @@ def format_number(
         if decimal_sep or thousands_sep:
             out = out.replace(",", thousands_sep or "").replace(".", decimal_sep or ".")
         return out
-    return to_arabic(
+    return to_digits(
         sign + whole + (("." + fraction) if fraction else ""),
         style=style,
-        decimal_sep=decimal_sep or ARABIC_DECIMAL,
-        thousands_sep=thousands_sep or ARABIC_THOUSANDS,
+        decimal_sep=decimal_sep or None,
+        thousands_sep=thousands_sep or None,
     )
 
 

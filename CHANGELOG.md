@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.0
+
+- Every decimal digit block Unicode has, not only the Arabic three: 65 systems, ASCII included,
+  generated from `unicodedata` and checked against it for every code point in Unicode.
+- `to_digits(text, style)` converts between any two systems through the ASCII pivot, and picks
+  the Arabic family's own separators (`٫` `٬`) for Arabic and Persian and the ASCII ones for
+  every other block.
+- `digit_systems()`, `detect_systems(text)`, `digit_style(text)` and `has_digits(text)`.
+- `to_ascii()` now reads every system, and `parse_number()` and `format_number()` accept every
+  system, so a Bengali or fullwidth number parses and a Thai one formats.
+- Command line: `--to STYLE`, `--systems`, `--detect`; `--to-arabic` and `--to-persian` still
+  work.
+- The Egyptian Arabic words are unchanged and stay Arabic only, which the README now says.
+- 275 tests, on Python 3.8-3.13 and Windows.
+
 ## 0.1.0
 
 - `to_ascii` and `to_arabic` convert between the ASCII, Arabic-Indic and Eastern

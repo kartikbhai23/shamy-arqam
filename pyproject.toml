@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "shamy-arqam"
-version = "0.1.0"
-description = "Arabic digits and separators, number parsing, and numbers written out in Egyptian Arabic. Pure Python."
+version = "0.2.0"
+description = "Digits and numbers in any of the world's scripts, with Arabic separators and Egyptian Arabic number words. Pure Python."
 readme = "README.md"
 license = { text = "MIT" }
 authors = [{ name = "Omar Elshamy" }]
