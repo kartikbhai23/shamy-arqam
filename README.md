@@ -5,7 +5,7 @@ Digits and numbers in any of the world's scripts, and numbers written out in Egy
 Text mixes digit systems constantly: Arabic-Indic in a Cairo invoice, Devanagari in a Hindi
 form, fullwidth in a Japanese one, and ASCII in the database underneath all of them. Every
 locale also has its own decimal and thousands separators. Getting those wrong turns an amount
-into a different amount, or a CSV into mojibake. This library converts between all 65 decimal
+into a different amount, or a CSV into mojibake. This library converts between all 77 decimal
 digit blocks Unicode has, detects which one a string is in, and writes numbers out in Arabic
 words.
 
@@ -70,10 +70,15 @@ without raising.
 
 ## Every digit system, and where the separators come from
 
-The digit table is generated from Python's own `unicodedata` rather than typed by hand, and a
-test walks all of Unicode and checks that every code point whose category is a decimal digit is
-in it, in the right order. That is 65 blocks, ASCII included. There is no list of "supported"
-scripts to fall behind Unicode: when a Python release adds a block, the table picks it up.
+The digit table is generated from the Unicode Character Database (Unicode 18.0.0), not typed by
+hand and not read out of the interpreter, because a table taken from `unicodedata` is only as new
+as the Python it runs on. That is 77 blocks, ASCII included, from Arabic-Indic and Devanagari to
+Kawi, Nag Mundari and the mathematical alphabets.
+
+Three tests keep it honest: every row must be a zero followed by nine decimal digits according to
+`unicodedata`, every decimal digit code point the interpreter knows must be in the table, and the
+build fails if the interpreter knows a newer Unicode than the table was generated from, so a
+future Python gets a clear message instead of a silent gap.
 
 Two rules decide the separators:
 
@@ -85,7 +90,7 @@ Two rules decide the separators:
 Command line:
 
 ```
-$ shamy-arqam --systems            # the 65 names, ASCII first
+$ shamy-arqam --systems            # the 77 names, ASCII first
 $ shamy-arqam --to devanagari 1234.5
 १२३४.५
 $ shamy-arqam --detect "๑๒๓"

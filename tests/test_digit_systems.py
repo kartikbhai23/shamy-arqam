@@ -20,7 +20,7 @@ from shamy_arqam import (
     to_ascii,
     to_digits,
 )
-from shamy_arqam._nd import DIGIT_BLOCKS
+from shamy_arqam._nd import DIGIT_BLOCKS, UNICODE_VERSION
 
 ENV = dict(os.environ, PYTHONIOENCODING="utf-8")
 
@@ -66,9 +66,30 @@ def test_the_table_holds_every_decimal_block_unicode_knows():
 
 
 def test_every_entry_really_is_ten_consecutive_decimal_digits():
+    """Every row is a zero followed by nine digits, as the interpreter's own database sees it.
+
+    A row the interpreter does not know yet is skipped rather than failed: the table is generated
+    from a newer Unicode than most Pythons ship, which is the point of generating it at all. The
+    version test below is what catches the other direction.
+    """
     for name, zero in DIGIT_BLOCKS:
         for offset in range(10):
-            assert unicodedata.decimal(chr(zero + offset)) == offset, (name, offset)
+            try:
+                found = unicodedata.decimal(chr(zero + offset))
+            except ValueError:
+                break  # this Python predates the block; the version test covers the other way
+            assert found == offset, (name, offset)
+
+
+def _version(value):
+    return tuple(int(part) for part in value.split(".")[:2])
+
+
+def test_the_table_is_not_older_than_the_interpreter():
+    assert _version(UNICODE_VERSION) >= _version(unicodedata.unidata_version), (
+        "the digit table was built from Unicode %s but this Python knows %s; regenerate it from "
+        "UnicodeData.txt" % (UNICODE_VERSION, unicodedata.unidata_version)
+    )
 
 
 def test_the_table_has_the_blocks_the_readme_names():

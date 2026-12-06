@@ -2,8 +2,9 @@
 
 ## 0.2.0
 
-- Every decimal digit block Unicode has, not only the Arabic three: 65 systems, ASCII included,
-  generated from `unicodedata` and checked against it for every code point in Unicode.
+- Every decimal digit block Unicode has, not only the Arabic three: 77 systems, ASCII included,
+  generated from the Unicode 18.0.0 Character Database rather than from the interpreter's own
+  `unicodedata`, and checked against `unicodedata` for every code point in Unicode.
 - `to_digits(text, style)` converts between any two systems through the ASCII pivot, and picks
   the Arabic family's own separators (`٫` `٬`) for Arabic and Persian and the ASCII ones for
   every other block.
@@ -13,7 +14,7 @@
 - Command line: `--to STYLE`, `--systems`, `--detect`; `--to-arabic` and `--to-persian` still
   work.
 - The Egyptian Arabic words are unchanged and stay Arabic only, which the README now says.
-- 275 tests, on Python 3.8-3.13 and Windows.
+- 300 tests, on Python 3.8-3.13 and Windows.
 
 ## 0.1.0
 

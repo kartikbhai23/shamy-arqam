@@ -10,7 +10,7 @@ handled here, because a number that arrives in Devanagari digits is the same num
 
 from __future__ import annotations
 
-from ._nd import DIGIT_BLOCKS
+from ._nd import DIGIT_BLOCKS, UNICODE_VERSION
 
 ASCII_DIGITS = "0123456789"
 
@@ -25,7 +25,6 @@ ARABIC_COMMA = "\u060c"
 #: The block names, as :mod:`unicodedata` spells them, mapped to the short name used here. Only
 #: the three Arabic-family sets and ASCII need a name that is not the block name with hyphens.
 _RENAMED = {
-    "digit zero": "ascii",
     "arabic-indic": "arabic",
     "extended arabic-indic": "persian",
 }
