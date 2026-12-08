@@ -1,6 +1,13 @@
 # shamy-arqam
 
+[![PyPI version](https://img.shields.io/pypi/v/shamy-arqam.svg)](https://pypi.org/project/shamy-arqam/)
+[![Python versions](https://img.shields.io/pypi/pyversions/shamy-arqam.svg)](https://pypi.org/project/shamy-arqam/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![tests](https://github.com/omarelshamy25x/shamy-arqam/actions/workflows/tests.yml/badge.svg)](https://github.com/omarelshamy25x/shamy-arqam/actions/workflows/tests.yml)
+
 Digits and numbers in any of the world's scripts, and numbers written out in Egyptian Arabic.
+
+الأرقام بأي خط في العالم، والأرقام مكتوبة بالحروف بالعربية المصرية.
 
 Text mixes digit systems constantly: Arabic-Indic in a Cairo invoice, Devanagari in a Hindi
 form, fullwidth in a Japanese one, and ASCII in the database underneath all of them. Every
